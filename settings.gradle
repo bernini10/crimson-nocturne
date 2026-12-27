@@ -1,0 +1,15 @@
+//core game code modules
+include ':motor'
+include ':core'
+
+//platform modules
+include ':android'
+include ':ios'
+include ':desktop'
+
+//service modules
+include ':services'
+    //updates
+    include ':services:updates:debugUpdates'
+    //news
+    include ':services:news:debugNews'

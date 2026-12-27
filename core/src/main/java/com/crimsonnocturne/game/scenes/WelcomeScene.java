@@ -1,0 +1,294 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.crimsonnocturne.game.scenes;
+
+import com.crimsonnocturne.game.Assets;
+import com.crimsonnocturne.game.Badges;
+import com.crimsonnocturne.game.Chrome;
+import com.crimsonnocturne.game.Dungeon;
+import com.crimsonnocturne.game.GamesInProgress;
+import com.crimsonnocturne.game.Rankings;
+import com.crimsonnocturne.game.CNSettings;
+import com.crimsonnocturne.game.CrimsonNocturne;
+import com.crimsonnocturne.game.effects.BannerSprites;
+import com.crimsonnocturne.game.effects.Fireball;
+import com.crimsonnocturne.game.journal.Document;
+import com.crimsonnocturne.game.journal.Journal;
+import com.crimsonnocturne.game.messages.Messages;
+import com.crimsonnocturne.game.ui.Icons;
+import com.crimsonnocturne.game.ui.RenderedTextBlock;
+import com.crimsonnocturne.game.ui.StyledButton;
+import com.crimsonnocturne.game.ui.TitleBackground;
+import com.crimsonnocturne.game.windows.WndError;
+import com.crimsonnocturne.game.windows.WndHardNotification;
+import com.crimsonnocturne.motor.glwrap.Blending;
+import com.crimsonnocturne.motor.input.ControllerHandler;
+import com.crimsonnocturne.motor.noosa.Camera;
+import com.crimsonnocturne.motor.noosa.ColorBlock;
+import com.crimsonnocturne.motor.noosa.Game;
+import com.crimsonnocturne.motor.noosa.Image;
+import com.crimsonnocturne.motor.noosa.audio.Music;
+import com.crimsonnocturne.motor.utils.FileUtils;
+import com.crimsonnocturne.motor.utils.RectF;
+
+import java.util.Collections;
+
+public class WelcomeScene extends PixelScene {
+
+	private static final int LATEST_UPDATE = CrimsonNocturne.v4_0_0;
+
+	//used so that the game does not keep showing the window forever if cleaning fails
+	private static boolean triedCleaningTemp = false;
+
+	@Override
+	public void create() {
+		super.create();
+
+		final int previousVersion = CNSettings.version();
+
+		if (!triedCleaningTemp && FileUtils.cleanTempFiles()){
+			add(new WndHardNotification(Icons.get(Icons.WARNING),
+					Messages.get(WndError.class, "title"),
+					Messages.get(this, "save_warning"),
+					Messages.get(this, "continue"),
+					5){
+				@Override
+				public void hide() {
+					super.hide();
+					triedCleaningTemp = true;
+					CrimsonNocturne.resetScene();
+				}
+			});
+			return;
+		}
+
+		if (CrimsonNocturne.versionCode == previousVersion && !CNSettings.intro()) {
+			CrimsonNocturne.switchNoFade(TitleScene.class);
+			return;
+		}
+
+		Music.INSTANCE.playTracks(
+				new String[]{Assets.Music.THEME_1, Assets.Music.THEME_2},
+				new float[]{1, 1},
+				false);
+
+		uiCamera.visible = false;
+
+		int w = Camera.main.width;
+		int h = Camera.main.height;
+		RectF insets = getCommonInsets();
+
+		TitleBackground BG = new TitleBackground(w, h);
+		add( BG );
+
+		//darkens the arches
+		add(new ColorBlock(w, h, 0x44000000));
+
+		w -= insets.left + insets.right;
+		h -= insets.top + insets.bottom;
+
+		Image title = BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_LAND : BannerSprites.Type.TITLE_PORT);
+		add( title );
+
+		float topRegion = Math.max(title.height - 6, h*0.45f);
+
+		title.x = insets.left + (w - title.width()) / 2f;
+		title.y = insets.top + 2 + (topRegion - title.height()) / 2f;
+
+		align(title);
+
+		if (landscape()){
+			placeTorch(title.x - 18, title.y + 48); //Crimson Nocturne: chamas fora do logo
+			placeTorch(title.x + title.width + 18, title.y + 48);
+		} else {
+			placeTorch(title.x - 12, title.y + 62);
+			placeTorch(title.x + title.width + 12, title.y + 62);
+		}
+
+		Image signs = new Image(BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_GLOW_LAND : BannerSprites.Type.TITLE_GLOW_PORT)){
+			private float time = 0;
+			@Override
+			public void update() {
+				super.update();
+				am = Math.max(0f, (float)Math.sin( time += Game.elapsed ));
+				if (time >= 1.5f*Math.PI) time = 0;
+			}
+			@Override
+			public void draw() {
+				Blending.setLightMode();
+				super.draw();
+				Blending.setNormalMode();
+			}
+		};
+		signs.x = title.x + (title.width() - signs.width())/2f;
+		signs.y = title.y;
+		add( signs );
+		
+		StyledButton okay = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, "continue")){
+			@Override
+			protected void onClick() {
+				super.onClick();
+				if (previousVersion == 0 || CNSettings.intro()){
+
+					if (previousVersion > 0){
+						updateVersion(previousVersion);
+					}
+
+					CNSettings.version(CrimsonNocturne.versionCode);
+					GamesInProgress.selectedClass = null;
+					GamesInProgress.curSlot = GamesInProgress.firstEmpty();
+					if (GamesInProgress.curSlot == -1 || Rankings.INSTANCE.totalNumber > 0){
+						CNSettings.intro(false);
+						CrimsonNocturne.switchScene(TitleScene.class);
+					} else {
+						CrimsonNocturne.switchScene(HeroSelectScene.class);
+					}
+				} else {
+					updateVersion(previousVersion);
+					CrimsonNocturne.switchScene(TitleScene.class);
+				}
+			}
+		};
+
+		float buttonY = insets.top + Math.min(topRegion + (PixelScene.landscape() ? 60 : 120), h - 24);
+
+		float buttonAreaWidth = landscape() ? PixelScene.MIN_WIDTH_L-6 : PixelScene.MIN_WIDTH_P-2;
+		float btnAreaLeft = insets.left + (w - buttonAreaWidth) / 2f;
+		//Crimson Nocturne: the original changelog is not shown, so no "changes" button
+		if (false && previousVersion != 0 && !CNSettings.intro()){
+			StyledButton changes = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(TitleScene.class, "changes")){
+				@Override
+				protected void onClick() {
+					super.onClick();
+					updateVersion(previousVersion);
+					CrimsonNocturne.switchScene(ChangesScene.class);
+				}
+			};
+			okay.setRect(btnAreaLeft, buttonY, (buttonAreaWidth/2)-1, 20);
+			add(okay);
+
+			changes.setRect(okay.right()+1, buttonY, okay.width(), 20);
+			changes.icon(Icons.get(Icons.CHANGES));
+			add(changes);
+		} else {
+			okay.text(Messages.get(TitleScene.class, "enter"));
+			okay.setRect(btnAreaLeft, buttonY, buttonAreaWidth, 20);
+			okay.icon(Icons.get(Icons.ENTER));
+			add(okay);
+		}
+
+		RenderedTextBlock text = PixelScene.renderTextBlock(6);
+		String message;
+		if (previousVersion == 0 || CNSettings.intro()) {
+			message = Document.INTROS.pageBody(0);
+		} else if (previousVersion <= CrimsonNocturne.versionCode) {
+			if (previousVersion < LATEST_UPDATE){
+				message = Messages.get(this, "update_intro");
+				message += "\n\n" + Messages.get(this, "update_msg");
+			} else {
+				//TODO: change the messages here in accordance with the type of patch.
+				message = Messages.get(this, "patch_intro");
+				message += "\n";
+				message += "\n" + Messages.get(this, "patch_bugfixes");
+				message += "\n" + Messages.get(this, "patch_translations");
+			}
+		} else {
+			message = Messages.get(this, "what_msg");
+		}
+
+		text.text(message, Math.min(w-20, 300));
+		float titleBottom = title.y + title.height();
+		float textSpace = okay.top() - titleBottom - 4;
+		text.setPos(insets.left + (w - text.width()) / 2f, (titleBottom + 2) + (textSpace - text.height())/2);
+		add(text);
+
+		if (CNSettings.intro() && ControllerHandler.isControllerConnected()){
+			addToFront(new WndHardNotification(Icons.CONTROLLER.get(),
+					Messages.get(WelcomeScene.class, "controller_title"),
+					Messages.get(WelcomeScene.class, "controller_body"),
+					Messages.get(WelcomeScene.class, "controller_okay"),
+					0){
+				@Override
+				public void onBackPressed() {
+					//do nothing, must press the okay button
+				}
+			});
+		}
+	}
+
+	private void placeTorch( float x, float y ) {
+		Fireball fb = new Fireball();
+		fb.x = x - fb.width()/2f;
+		fb.y = y - fb.height();
+
+		align(fb);
+		add( fb );
+	}
+
+	private void updateVersion(int previousVersion){
+
+		//update rankings, to update any data which may be outdated
+		if (previousVersion < LATEST_UPDATE){
+
+			Badges.loadGlobal();
+			Journal.loadGlobal();
+
+			try {
+				Rankings.INSTANCE.load();
+				for (Rankings.Record rec : Rankings.INSTANCE.records.toArray(new Rankings.Record[0])){
+					try {
+						Rankings.INSTANCE.loadGameData(rec);
+						Rankings.INSTANCE.saveGameData(rec);
+					} catch (Exception e) {
+						//if we encounter a fatal per-record error, then clear that record's data
+						rec.gameData = null;
+						Game.reportException( new RuntimeException("Rankings Updating Failed!",e));
+					}
+				}
+				if (Rankings.INSTANCE.latestDaily != null){
+					try {
+						Rankings.INSTANCE.loadGameData(Rankings.INSTANCE.latestDaily);
+						Rankings.INSTANCE.saveGameData(Rankings.INSTANCE.latestDaily);
+					} catch (Exception e) {
+						//if we encounter a fatal per-record error, then clear that record's data
+						Rankings.INSTANCE.latestDaily.gameData = null;
+						Game.reportException( new RuntimeException("Rankings Updating Failed!",e));
+					}
+				}
+				Collections.sort(Rankings.INSTANCE.records, Rankings.scoreComparator);
+				Rankings.INSTANCE.save();
+			} catch (Exception e) {
+				//if we encounter a fatal error, then just clear the rankings
+				FileUtils.deleteFile( Rankings.RANKINGS_FILE );
+				Game.reportException( new RuntimeException("Rankings Updating Failed!",e));
+			}
+			Dungeon.daily = Dungeon.dailyReplay = false;
+
+			Badges.saveGlobal(true);
+			Journal.saveGlobal(true);
+
+		}
+
+		CNSettings.version(CrimsonNocturne.versionCode);
+	}
+	
+}

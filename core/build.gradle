@@ -1,0 +1,35 @@
+apply plugin: 'java-library'
+
+[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
+java.sourceCompatibility = java.targetCompatibility = appJavaCompatibility
+
+dependencies {
+    api project(':motor')
+    implementation project(':services')
+}
+
+//Crimson Nocturne: edicao do jogo escolhida na hora de compilar, sem duplicar codigo.
+//  teste (padrao): todos os cacadores e o resto do conteudo liberados desde o inicio.
+//  venda: cada cacador e liberado pelo progresso do jogador.
+//  demo: regras da venda, so a primeira regiao (andares 1 a 5), saves em pasta propria.
+//Uso: gradlew desktop:release android:assembleDebug -PcnEdicao=venda
+def cnEdicao = (project.findProperty('cnEdicao') ?: 'teste').toString()
+if (!(cnEdicao in ['teste', 'venda', 'demo'])) throw new GradleException("cnEdicao deve ser teste, venda ou demo, veio: " + cnEdicao)
+def cnEdicaoDir = layout.buildDirectory.dir("generated/cnEdicao")
+tasks.register('gerarEdicao') {
+    inputs.property('cnEdicao', cnEdicao)
+    outputs.dir(cnEdicaoDir)
+    doLast {
+        def f = cnEdicaoDir.get().file("com/crimsonnocturne/game/CNEdicao.java").asFile
+        f.parentFile.mkdirs()
+        f.text = "package com.crimsonnocturne.game;\n\n" +
+                "/** Gerado pelo Gradle (core/build.gradle, -PcnEdicao). Nao editar. */\n" +
+                "public final class CNEdicao {\n" +
+                "\tpublic static final String NOME = \"" + cnEdicao + "\";\n" +
+                "\tpublic static final boolean VENDA = " + (cnEdicao in ['venda', 'demo']) + ";\n" +
+                "\tpublic static final boolean DEMO = " + (cnEdicao == 'demo') + ";\n" +
+                "\tprivate CNEdicao(){}\n}\n"
+    }
+}
+sourceSets.main.java.srcDir(cnEdicaoDir)
+compileJava.dependsOn tasks.named('gerarEdicao')
