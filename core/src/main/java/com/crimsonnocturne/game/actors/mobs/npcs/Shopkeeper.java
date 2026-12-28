@@ -38,6 +38,7 @@ import com.crimsonnocturne.game.items.Item;
 import com.crimsonnocturne.game.items.armor.Armor;
 import com.crimsonnocturne.game.items.weapon.missiles.MissileWeapon;
 import com.crimsonnocturne.game.journal.Notes;
+import com.crimsonnocturne.game.levels.rooms.special.ShopRoom;
 import com.crimsonnocturne.game.messages.Messages;
 import com.crimsonnocturne.game.scenes.GameScene;
 import com.crimsonnocturne.game.scenes.PixelScene;
@@ -199,8 +200,13 @@ public class Shopkeeper extends NPC {
 
 	//shopkeepers are greedy!
 	public static int sellPrice(Item item){
+		//build-29: o mascate do andar 3 cobra 3x o valor (os outros cobram 10x, 15x, 20x),
+		// para caber nos ducados achados nos andares 1 a 3
+		if (Dungeon.depth == ShopRoom.ANDAR_INICIO) return item.value() * PRECO_INICIO;
 		return item.value() * 5 * (Dungeon.depth / 5 + 1);
 	}
+
+	public static final int PRECO_INICIO = 3;
 	
 	public static WndBag sell() {
 		return GameScene.selectItem( itemSelector );
@@ -313,6 +319,8 @@ public class Shopkeeper extends NPC {
 			return Messages.get(this, "talk_ascent");
 		}
 		switch (Dungeon.depth){
+			case ShopRoom.ANDAR_INICIO:
+				return Messages.get(this, "talk_inicio");
 			case 6: default:
 				return Messages.get(this, "talk_prison_intro") + "\n\n" + Messages.get(this, "talk_prison_" + Dungeon.hero.heroClass.name());
 			case 11:

@@ -14,6 +14,7 @@ import com.crimsonnocturne.game.Dungeon;
 import com.crimsonnocturne.game.items.Item;
 import com.crimsonnocturne.game.items.Waterskin;
 import com.crimsonnocturne.game.items.Dewdrop;
+import com.crimsonnocturne.game.items.armor.LeatherArmor;
 import com.crimsonnocturne.game.items.potions.PotionOfHealing;
 import com.crimsonnocturne.game.items.potions.PotionOfStrength;
 import com.crimsonnocturne.game.items.scrolls.ScrollOfUpgrade;
@@ -70,6 +71,12 @@ public class WndDica extends Window {
 				return Messages.get(WndDica.class, "vida_baixa" + plataforma, n(PotionOfHealing.class), n(Waterskin.class));
 			case "evoluir":
 				return Messages.get(WndDica.class, "evoluir", n(ScrollOfUpgrade.class), n(PotionOfStrength.class));
+			//build-29: andar 3 (como ficar mais forte) e o mascate (comprar e vender)
+			case "forte":
+				return Messages.get(WndDica.class, "forte",
+						Messages.capitalize(n(ScrollOfUpgrade.class)), Messages.capitalize(n(PotionOfStrength.class)));
+			case "mercador":
+				return Messages.get(WndDica.class, "mercador", n(PotionOfHealing.class), n(LeatherArmor.class));
 			case "inicio": case "nivel": case "escada":
 				return Messages.get(WndDica.class, id + plataforma);
 			default:

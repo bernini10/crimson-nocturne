@@ -456,8 +456,9 @@ public class Dungeon {
 		return result;
 	}
 	
+	//build-29: mascate tambem no andar 3 (estoque de comeco de jogo, ShopRoom.ANDAR_INICIO)
 	public static boolean shopOnLevel() {
-		return depth == 6 || depth == 11 || depth == 16;
+		return depth == 3 || depth == 6 || depth == 11 || depth == 16;
 	}
 	
 	public static boolean bossLevel() {

@@ -69,7 +69,8 @@ public class WndDicas extends Window {
 		chk.setRect(0, y + GAP, width, 18);
 		add(chk);
 
-		RedButton denovo = new RedButton(Messages.get(this, "de_novo")){
+		//build-29: em retrato (135 de largura) o texto grande vazava do botao
+		RedButton denovo = new RedButton(Messages.get(this, "de_novo"), duas ? 9 : 6){
 			@Override
 			protected void onClick() {
 				CNDicas.esquecerTodas();

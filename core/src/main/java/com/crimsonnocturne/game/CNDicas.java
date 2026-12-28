@@ -10,6 +10,8 @@ package com.crimsonnocturne.game;
 
 import com.crimsonnocturne.game.actors.buffs.Hunger;
 import com.crimsonnocturne.game.actors.hero.Hero;
+import com.crimsonnocturne.game.actors.mobs.Mob;
+import com.crimsonnocturne.game.actors.mobs.npcs.Shopkeeper;
 import com.crimsonnocturne.game.items.Dewdrop;
 import com.crimsonnocturne.game.items.Gold;
 import com.crimsonnocturne.game.items.Item;
@@ -44,7 +46,7 @@ public class CNDicas {
 
 	//topicos que podem ser relidos no menu (ordem da lista)
 	public static final String[] TOPICOS = {
-			"inicio", "mover", "monstro", "vida", "evoluir", "nivel", "fome", "escada", "identificar", "vasculhar"
+			"inicio", "mover", "monstro", "vida", "evoluir", "forte", "nivel", "fome", "escada", "mercador", "identificar", "vasculhar"
 	};
 
 	private static class Pedido {
@@ -104,6 +106,8 @@ public class CNDicas {
 			pedir("andar2");
 			pedir("evoluir");
 		}
+		//build-29: andar 3, onde a caçada aperta: como ficar mais forte
+		if (Dungeon.depth >= 3) pedir("forte");
 		if (Dungeon.modoVelas && Dungeon.velaAndar > 0) pedir("vela");
 		atraso = 0.8f;
 	}
@@ -157,6 +161,15 @@ public class CNDicas {
 		if (h.lvl >= 2) pedir("nivel");
 		int saida = Dungeon.level.exit();
 		if (saida > 0 && saida < Dungeon.level.length() && Dungeon.level.heroFOV[saida]) pedir("escada");
+		//build-29: o mascate a vista: como comprar e vender
+		if (!vista("mercador") && !naFila("mercador")){
+			for (Mob m : Dungeon.level.mobs){
+				if (m instanceof Shopkeeper && m.pos >= 0 && m.pos < Dungeon.level.length() && Dungeon.level.heroFOV[m.pos]){
+					pedir("mercador");
+					break;
+				}
+			}
+		}
 
 		if (fila.isEmpty() || !h.ready || GameScene.interfaceBlockingHero()) return;
 		if (atraso > 0){

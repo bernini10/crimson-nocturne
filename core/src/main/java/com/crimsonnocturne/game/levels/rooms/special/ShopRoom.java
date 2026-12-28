@@ -224,7 +224,27 @@ public class ShopRoom extends SpecialRoom {
 
 	}
 	
+	//build-29: o primeiro mascate, no andar 3 (Dungeon.shopOnLevel)
+	public static final int ANDAR_INICIO = 3;
+
+	/** build-29: estoque de comeco de jogo, fixo: cura, armadura, salmos e comida, ja identificados
+	 *  para o cacador saber o que compra. Nao usa sorteio nem as bolsas/ampulheta (LimitedDrops),
+	 *  entao nao mexe no que os mascates dos andares 6, 11 e 16 oferecem. Precos: Shopkeeper.sellPrice. */
+	protected static ArrayList<Item> estoqueDoInicio() {
+		ArrayList<Item> itens = new ArrayList<>();
+		itens.add( new LeatherArmor().identify(false) );
+		itens.add( new PotionOfHealing().identify() );
+		itens.add( new PotionOfHealing().identify() );
+		itens.add( new ScrollOfIdentify().identify() );
+		itens.add( new ScrollOfRemoveCurse().identify() );
+		itens.add( new ScrollOfMagicMapping().identify() );
+		itens.add( new SmallRation() );
+		return itens;
+	}
+
 	protected static ArrayList<Item> generateItems() {
+
+		if (Dungeon.depth == ANDAR_INICIO) return estoqueDoInicio();
 
 		ArrayList<Item> itemsToSpawn = new ArrayList<>();
 
