@@ -109,6 +109,7 @@ import com.crimsonnocturne.game.sprites.ItemSprite;
 import com.crimsonnocturne.game.tiles.CustomTilemap;
 import com.crimsonnocturne.game.utils.GLog;
 import com.crimsonnocturne.motor.noosa.Game;
+import com.crimsonnocturne.motor.utils.Callback;
 import com.crimsonnocturne.motor.noosa.Group;
 import com.crimsonnocturne.motor.noosa.audio.Sample;
 import com.crimsonnocturne.motor.utils.BArray;
@@ -605,41 +606,38 @@ public abstract class Level implements Bundlable {
 		}
 
 		//demo: so a primeira regiao; ao sair do andar do chefe dela, tela de fim da demo
+		//build-31: activateTransition roda na thread dos atores. Antes, a janela de fim era criada aqui mesmo:
+		//medir texto fora da thread de desenho derrubava essa thread, o tratador de erros fechava o jogo
+		//(System.exit) e o OpenAL caia na saida. Agora so pede a troca de cena, como uma descida normal;
+		//a tela de fim (FimDemoScene) e montada na thread de desenho.
 		if (com.crimsonnocturne.game.CNEdicao.DEMO && Dungeon.branch == 0 && Dungeon.depth >= Dungeon.ANDAR_FIM_DEMO
 				&& transition.type == LevelTransition.Type.REGULAR_EXIT){
-			GameScene.show(new WndOptions(Icons.get(Icons.ENTER),
-					Messages.get(Level.class, "demo_fim_title"),
-					Messages.get(Level.class, "demo_fim_msg"),
-					Messages.get(Level.class, "demo_fim_ok"),
-					Messages.get(Level.class, "demo_fim_ficar")){
-				@Override
-				protected void onSelect(int index) {
-					if (index == 0){
-						Dungeon.deleteGame( GamesInProgress.curSlot, true );
-						Badges.saveGlobal();
-						Game.switchScene( TitleScene.class );
-					}
-				}
-			});
-			return false;
+			Game.switchScene( com.crimsonnocturne.game.scenes.FimDemoScene.class );
+			return true;
 		}
 
 		//build-19: a cacada breve termina ao descer do andar 10
+		//build-31: a janela agora e criada na thread de desenho (Game.runOnRenderThread), como em MiningLevel
 		if (Dungeon.modoBreve && Dungeon.branch == 0 && Dungeon.depth >= Dungeon.ANDAR_FIM_BREVE
 				&& transition.type == LevelTransition.Type.REGULAR_EXIT){
-			GameScene.show(new WndOptions(Icons.get(Icons.ENTER),
-					Messages.get(Level.class, "breve_fim_title"),
-					Messages.get(Level.class, "breve_fim_msg", Dungeon.ANDAR_FIM_BREVE),
-					Messages.get(Level.class, "breve_fim_ok"),
-					Messages.get(Level.class, "breve_fim_ficar")){
+			Game.runOnRenderThread(new Callback() {
 				@Override
-				protected void onSelect(int index) {
-					if (index == 0){
-						Dungeon.win( Level.class );
-						Dungeon.deleteGame( GamesInProgress.curSlot, true );
-						Badges.saveGlobal();
-						Game.switchScene( TitleScene.class );
-					}
+				public void call() {
+					GameScene.show(new WndOptions(Icons.get(Icons.ENTER),
+							Messages.get(Level.class, "breve_fim_title"),
+							Messages.get(Level.class, "breve_fim_msg", Dungeon.ANDAR_FIM_BREVE),
+							Messages.get(Level.class, "breve_fim_ok"),
+							Messages.get(Level.class, "breve_fim_ficar")){
+						@Override
+						protected void onSelect(int index) {
+							if (index == 0){
+								Dungeon.win( Level.class );
+								Dungeon.deleteGame( GamesInProgress.curSlot, true );
+								Badges.saveGlobal();
+								Game.switchScene( TitleScene.class );
+							}
+						}
+					});
 				}
 			});
 			return false;
