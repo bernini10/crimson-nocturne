@@ -219,9 +219,6 @@ public class Dungeon {
 	public static boolean modoBreve = false;
 	public static boolean modoBreveEscolhido = false;
 	public static final int ANDAR_FIM_BREVE = 10;
-	//item 11: cacada sem fim, depois do andar 25 a descida continua em circulos (CNSemFim)
-	public static boolean modoSemFim = false;
-	public static boolean modoSemFimEscolhido = false;
 	//demo: termina ao sair do andar 5 (chefe da primeira regiao)
 	public static final int ANDAR_FIM_DEMO = 5;
 
@@ -261,8 +258,6 @@ public class Dungeon {
 		modoVelasEscolhido = false;
 		modoBreve = modoBreveEscolhido;
 		modoBreveEscolhido = false;
-		modoSemFim = modoSemFimEscolhido;
-		modoSemFimEscolhido = false;
 		velaAndar = 0;
 		Vela.apagar( GamesInProgress.curSlot );
 		mobsToChampion = 1;
@@ -379,10 +374,10 @@ public class Dungeon {
 					level = new HallsBossLevel();
 					break;
 				case 26:
-					level = modoSemFim ? CNSemFim.novoNivel(depth) : new LastLevel();
+					level = new LastLevel();
 					break;
 				default:
-					level = modoSemFim && depth > 26 ? CNSemFim.novoNivel(depth) : new DeadEndLevel();
+					level = new DeadEndLevel();
 			}
 		} else if (branch == 1) {
 			switch (depth) {
@@ -638,7 +633,6 @@ public class Dungeon {
 	private static final String MODO_VELAS  = "modo_velas";
 	private static final String VELA_ANDAR  = "vela_andar";
 	private static final String MODO_BREVE  = "modo_breve";
-	private static final String MODO_SEM_FIM = "modo_sem_fim";
 	private static final String LAST_PLAYED = "last_played";
 	private static final String CHALLENGES	= "challenges";
 	private static final String MOBS_TO_CHAMPION	= "mobs_to_champion";
@@ -669,7 +663,6 @@ public class Dungeon {
 			bundle.put( MODO_VELAS, modoVelas );
 			bundle.put( VELA_ANDAR, velaAndar );
 			bundle.put( MODO_BREVE, modoBreve );
-			bundle.put( MODO_SEM_FIM, modoSemFim );
 			bundle.put( LAST_PLAYED, lastPlayed = Game.realTime);
 			bundle.put( CHALLENGES, challenges );
 			bundle.put( MOBS_TO_CHAMPION, mobsToChampion );
@@ -773,7 +766,6 @@ public class Dungeon {
 		modoVelas = bundle.getBoolean( MODO_VELAS );
 		velaAndar = bundle.getInt( VELA_ANDAR );
 		modoBreve = bundle.getBoolean( MODO_BREVE );
-		modoSemFim = bundle.getBoolean( MODO_SEM_FIM );
 
 		Actor.clear();
 		Actor.restoreNextID( bundle );

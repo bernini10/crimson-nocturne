@@ -580,22 +580,7 @@ public class SkeletonKey extends Artifact {
 			Arrays.fill(crystalKeysNeeded, -1);
 		}
 
-		//Crimson Nocturne: a Cacada Sem Fim passa do andar 25; as listas crescem conforme o andar
-		private void garantirAndar(){
-			int n = Dungeon.depth + 1;
-			if (ironKeysNeeded.length < n) ironKeysNeeded = crescer(ironKeysNeeded, n);
-			if (goldenKeysNeeded.length < n) goldenKeysNeeded = crescer(goldenKeysNeeded, n);
-			if (crystalKeysNeeded.length < n) crystalKeysNeeded = crescer(crystalKeysNeeded, n);
-		}
-
-		private static int[] crescer(int[] a, int n){
-			int[] b = Arrays.copyOf(a, n);
-			Arrays.fill(b, a.length, n, -1);
-			return b;
-		}
-
 		public void setupKeysForDepth(){
-			garantirAndar();
 			ironKeysNeeded[Dungeon.depth] = 0;
 			goldenKeysNeeded[Dungeon.depth] = 0;
 			crystalKeysNeeded[Dungeon.depth] = 0;
@@ -619,14 +604,12 @@ public class SkeletonKey extends Artifact {
 
 		//used if a level was reset, e.g. via unblessed ankh vs. boss
 		public void clearDepth(){
-			garantirAndar();
 			ironKeysNeeded[Dungeon.depth] = -1;
 			goldenKeysNeeded[Dungeon.depth] = -1;
 			crystalKeysNeeded[Dungeon.depth] = -1;
 		}
 
 		public void processIronLockOpened(){
-			garantirAndar();
 			if (ironKeysNeeded[Dungeon.depth] == -1){
 				setupKeysForDepth();
 			}
@@ -635,7 +618,6 @@ public class SkeletonKey extends Artifact {
 		}
 
 		public void processGoldLockOpened(){
-			garantirAndar();
 			if (goldenKeysNeeded[Dungeon.depth] == -1){
 				setupKeysForDepth();
 			}
@@ -644,7 +626,6 @@ public class SkeletonKey extends Artifact {
 		}
 
 		public void processCrystalLockOpened(){
-			garantirAndar();
 			if (crystalKeysNeeded[Dungeon.depth] == -1){
 				setupKeysForDepth();
 			}
@@ -653,7 +634,6 @@ public class SkeletonKey extends Artifact {
 		}
 
 		public void processExcessKeys(){
-			garantirAndar();
 			int keysNeeded = ironKeysNeeded[Dungeon.depth];
 			boolean removed = false;
 			if (keysNeeded >= 0) {

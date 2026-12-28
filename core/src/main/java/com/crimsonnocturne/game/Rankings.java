@@ -83,8 +83,7 @@ public enum Rankings {
 	public void submit( boolean win, Object cause ) {
 
 		//build-17: cacadas a luz de velas (com ponto de retorno) nao entram no Rol de Honra
-		//item 11: a cacada sem fim tambem fica fora (tem recorde proprio de andar, em CNSettings)
-		if (Dungeon.modoVelas || Dungeon.modoBreve || Dungeon.modoSemFim) return;
+		if (Dungeon.modoVelas || Dungeon.modoBreve) return;
 
 		load();
 		

@@ -23,7 +23,6 @@ package com.crimsonnocturne.game.levels;
 
 import com.crimsonnocturne.game.Assets;
 import com.crimsonnocturne.game.MusicaDeCena;
-import com.crimsonnocturne.game.CNSemFim;
 import com.crimsonnocturne.game.Dungeon;
 import com.crimsonnocturne.game.Statistics;
 import com.crimsonnocturne.game.items.Torch;
@@ -65,7 +64,7 @@ public class HallsLevel extends RegularLevel {
 
 	{
 		
-		viewDistance = Math.min( 26 - CNSemFim.andarDeRegiao(), viewDistance );
+		viewDistance = Math.min( 26 - Dungeon.depth, viewDistance );
 		
 		color1 = 0x801500;
 		color2 = 0xa68521;

@@ -541,13 +541,10 @@ public abstract class Level implements Bundlable {
 	
 	public Mob createMob() {
 		if (mobsToSpawn == null || mobsToSpawn.isEmpty()) {
-			//Crimson Nocturne: na cacada sem fim os inimigos vem da regiao do circulo
-			mobsToSpawn = MobSpawner.getMobRotation(com.crimsonnocturne.game.CNSemFim.andarDeRegiao());
+			mobsToSpawn = MobSpawner.getMobRotation(Dungeon.depth);
 		}
 
-		Mob m = Reflection.newInstance(mobsToSpawn.remove(0));
-		com.crimsonnocturne.game.CNSemFim.prepararInimigo(m);
-		return m;
+		return Reflection.newInstance(mobsToSpawn.remove(0));
 	}
 
 	public void rollForChampion(Mob m){

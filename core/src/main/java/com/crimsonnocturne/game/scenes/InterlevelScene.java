@@ -164,10 +164,7 @@ public class InterlevelScene extends PixelScene {
 		}
 
 		//flush the texture cache whenever moving between regions, helps reduce memory load
-		//item 11: cacada sem fim, a tela de carregamento mostra a regiao do circulo
-		final int region = (Dungeon.modoSemFim && loadingDepth >= com.crimsonnocturne.game.CNSemFim.ANDAR_INICIO)
-				? com.crimsonnocturne.game.CNSemFim.regiao( loadingDepth )
-				: (int)Math.ceil(loadingDepth / 5f);
+		int region = (int)Math.ceil(loadingDepth / 5f);
 		if (region != lastRegion){
 			TextureCache.clear();
 			TitleBackground.reset();
@@ -279,7 +276,7 @@ public class InterlevelScene extends PixelScene {
 		align(loadingText);
 		add(loadingText);
 
-		if (mode == Mode.DESCEND && lastRegion <= 5 && loadingDepth <= 25 && !DeviceCompat.isDebug()){
+		if (mode == Mode.DESCEND && lastRegion <= 5 && !DeviceCompat.isDebug()){
 			if (Dungeon.hero == null || (loadingDepth > Statistics.deepestFloor && loadingDepth % 5 == 1)){
 					storyMessage = PixelScene.renderTextBlock(Document.INTROS.pageBody(region), 6);
 					storyMessage.maxWidth( PixelScene.landscape() ? 180 : 125);

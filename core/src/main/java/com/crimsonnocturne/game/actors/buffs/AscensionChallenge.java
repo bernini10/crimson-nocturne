@@ -103,10 +103,6 @@ public class AscensionChallenge extends Buff {
 	}
 
 	public static float statModifier(Char ch){
-		//Crimson Nocturne: na Cacada Sem Fim (andar 26 em diante) os inimigos sao igualados e crescem por circulo
-		if (com.crimsonnocturne.game.CNSemFim.ativo()){
-			return com.crimsonnocturne.game.CNSemFim.fator(ch);
-		}
 		if (Dungeon.hero == null || Dungeon.hero.buff(AscensionChallenge.class) == null){
 			return 1;
 		}
@@ -126,22 +122,6 @@ public class AscensionChallenge extends Buff {
 		}
 
 		return 1;
-	}
-
-	//Crimson Nocturne: so a tabela de igualacao por tipo de inimigo (sem exigir o desafio ativo)
-	public static float modificadorBase(Char ch){
-		if (ch instanceof Ratmogrify.TransmogRat){
-			ch = ((Ratmogrify.TransmogRat) ch).getOriginal();
-		}
-		if (ch.buff(AscensionBuffBlocker.class) != null){
-			return 1f;
-		}
-		for (Class<?extends Mob> cls : modifiers.keySet()){
-			if (cls.isAssignableFrom(ch.getClass())){
-				return modifiers.get(cls);
-			}
-		}
-		return 1f;
 	}
 
 	//distant mobs get constantly beckoned to the hero at 2+ stacks

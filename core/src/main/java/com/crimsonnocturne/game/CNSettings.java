@@ -198,15 +198,6 @@ public class CNSettings extends GameSettings {
 	//Crimson Nocturne (build-20): direcional na tela para andar por toque; ligado por padrao fora do PC
 	public static final String KEY_DIRECIONAL = "direcional_toque";
 
-	//item 11: recorde de andar da Cacada Sem Fim
-	public static final String KEY_RECORDE_SEM_FIM = "recorde_sem_fim";
-
-	public static void recordeSemFim( int value ) {
-		put( KEY_RECORDE_SEM_FIM, value );
-	}
-
-	public static int recordeSemFim(){ return getInt( KEY_RECORDE_SEM_FIM, 0 ); }
-
 	public static void direcional( boolean value ) {
 		put( KEY_DIRECIONAL, value );
 	}

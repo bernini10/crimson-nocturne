@@ -174,28 +174,17 @@ public class HeroSelectScene extends PixelScene {
 				if (GamesInProgress.selectedClass == null) return;
 
 				//build-17: escolha do modo da cacada (mortal ou a luz de velas, com ponto de retorno)
-				//item 11: quarta opcao, Cacada Sem Fim (fora da demo, que termina no andar 5)
-				int rec = CNSettings.recordeSemFim();
-				String recorde = rec >= com.crimsonnocturne.game.CNSemFim.ANDAR_INICIO
-						? Messages.get(HeroSelectScene.class, "modo_recorde", rec) : "";
-				String[] opcoes = com.crimsonnocturne.game.CNEdicao.DEMO
-						? new String[]{ Messages.get(HeroSelectScene.class, "modo_mortal"),
-								Messages.get(HeroSelectScene.class, "modo_velas"),
-								Messages.get(HeroSelectScene.class, "modo_breve") }
-						: new String[]{ Messages.get(HeroSelectScene.class, "modo_mortal"),
-								Messages.get(HeroSelectScene.class, "modo_velas"),
-								Messages.get(HeroSelectScene.class, "modo_breve"),
-								Messages.get(HeroSelectScene.class, "modo_sem_fim") };
 				CrimsonNocturne.scene().addToFront(new WndOptions(
 						Icons.get(Icons.ENTER),
 						Messages.get(HeroSelectScene.class, "modo_title"),
-						Messages.get(HeroSelectScene.class, com.crimsonnocturne.game.CNEdicao.DEMO ? "modo_msg_demo" : "modo_msg") + recorde,
-						opcoes){
+						Messages.get(HeroSelectScene.class, com.crimsonnocturne.game.CNEdicao.DEMO ? "modo_msg_demo" : "modo_msg"),
+						Messages.get(HeroSelectScene.class, "modo_mortal"),
+						Messages.get(HeroSelectScene.class, "modo_velas"),
+						Messages.get(HeroSelectScene.class, "modo_breve")){
 					@Override
 					protected void onSelect(int index) {
 						Dungeon.modoVelasEscolhido = index == 1;
 						Dungeon.modoBreveEscolhido = index == 2;
-						Dungeon.modoSemFimEscolhido = index == 3;
 						Dungeon.hero = null;
 						Dungeon.daily = Dungeon.dailyReplay = false;
 						Dungeon.initSeed();

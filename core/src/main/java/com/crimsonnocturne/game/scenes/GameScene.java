@@ -623,7 +623,6 @@ public class GameScene extends PixelScene {
 		}
 		Camera.main.panTo(hero.center(), 2.5f);
 
-		final InterlevelScene.Mode modoDeChegada = InterlevelScene.mode;
 		if (InterlevelScene.mode != InterlevelScene.Mode.NONE) {
 			if (Dungeon.depth == Statistics.deepestFloor
 					&& (InterlevelScene.mode == InterlevelScene.Mode.DESCEND || InterlevelScene.mode == InterlevelScene.Mode.FALL)) {
@@ -782,22 +781,6 @@ public class GameScene extends PixelScene {
 				GLog.p( Messages.get(GameScene.class, "vela_acesa", Dungeon.depth) );
 			} catch (IOException e) {
 				CrimsonNocturne.reportException(e);
-			}
-		}
-
-		//item 11: cacada sem fim, aviso de circulo novo, de andar de campeoes e de recorde
-		if (Dungeon.modoSemFim && Dungeon.hero.isAlive() && Dungeon.branch == 0){
-			boolean recorde = com.crimsonnocturne.game.CNSemFim.registrarAndar( Dungeon.depth );
-			if (com.crimsonnocturne.game.CNSemFim.ativo() && modoDeChegada == InterlevelScene.Mode.DESCEND){
-				int pos = com.crimsonnocturne.game.CNSemFim.posicao( Dungeon.depth );
-				if (pos == 0){
-					GLog.n( Messages.get(GameScene.class, "semfim_circulo", com.crimsonnocturne.game.CNSemFim.circulo( Dungeon.depth )) );
-				} else if (pos == 4){
-					GLog.n( Messages.get(GameScene.class, "semfim_campeoes") );
-				}
-			}
-			if (recorde){
-				GLog.p( Messages.get(GameScene.class, "semfim_recorde", Dungeon.depth) );
 			}
 		}
 

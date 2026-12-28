@@ -129,10 +129,9 @@ public class DungeonTileSheet {
 	public static int stitchChasmTile(int above){
 		//alt region deco has different visuals per region, but most commonly FLOOR_SP
 		if (above == Terrain.REGION_DECO_ALT){
-			int d = com.crimsonnocturne.game.CNSemFim.andarDeRegiao(); //cacada sem fim: visual da regiao do circulo
-			if (d <= 5)     return CHASM_FLOOR_SP;
-			if (d <= 10)    return CHASM;
-			if (d <= 20)    return CHASM_FLOOR_SP;
+			if (Dungeon.depth <= 5)     return CHASM_FLOOR_SP;
+			if (Dungeon.depth <= 10)    return CHASM;
+			if (Dungeon.depth <= 20)    return CHASM_FLOOR_SP;
 			else                        return CHASM_FLOOR;
 		}
 		return chasmStitcheable.get(above, CHASM);
@@ -160,7 +159,7 @@ public class DungeonTileSheet {
 	public static boolean waterStitcheable(int tile){
 		//alt region deco has different visuals per region, is stitcheable in demon halls
 		if (tile == Terrain.REGION_DECO_ALT){
-			if (com.crimsonnocturne.game.CNSemFim.andarDeRegiao() <= 20)    return false;
+			if (Dungeon.depth <= 20)    return false;
 			else                        return true;
 		}
 		return waterStitcheable.contains(tile);
