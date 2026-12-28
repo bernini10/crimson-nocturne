@@ -166,6 +166,19 @@ public class StyledButton extends Button {
 		return reqWidth;
 	}
 	
+	//build-30: quando texto + icone nao cabem na largura (precos longos, linguas longas, retrato),
+	//o texto quebra em linhas e o botao cresce na altura, em vez de passar da borda.
+	//Chame depois de setRect() e icon(); depois use bottom() para posicionar o que vem abaixo.
+	public void caberNaLargura() {
+		if (text == null || text.text().equals("")) return;
+		//so o texto decide: um icone de 16 px num botao de 18 continua como sempre foi
+		if (reqWidth() <= width - bg.marginHor() - 2 && text.height() + bg.marginVer() + 2 <= height) return;
+		multiline = true;
+		layout();
+		float alt = Math.max(height, text.height() + bg.marginVer() + 4);
+		setSize(width, (float)Math.ceil(alt));
+	}
+
 	public float reqHeight() {
 		float reqHeight = 0;
 		if (icon != null){

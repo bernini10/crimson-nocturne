@@ -109,13 +109,16 @@ public class WndOptions extends Window {
 				info.setRect(width-BUTTON_HEIGHT, pos, BUTTON_HEIGHT, BUTTON_HEIGHT);
 				add(info);
 			}
+			//build-30: texto que quebra em mais linhas do que cabe (ex.: recompra do mascate) aumenta o botao
+			btn.caberNaLargura();
 
 			btn.enable(enabled(i));
 
-			pos += BUTTON_HEIGHT + MARGIN;
+			pos += btn.height() + MARGIN;
 		}
 
-		resize( width, (int)(pos - MARGIN) );
+		//build-30: arredonda para cima, para nao cortar a borda de baixo do ultimo botao
+		resize( width, (int)Math.ceil(pos - MARGIN) );
 	}
 
 	protected boolean enabled( int index ){
