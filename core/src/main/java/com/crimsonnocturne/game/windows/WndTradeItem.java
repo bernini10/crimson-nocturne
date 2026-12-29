@@ -178,6 +178,7 @@ public class WndTradeItem extends WndInfoItem {
 						if (!item.doPickUp(hero)) {
 							Dungeon.level.drop(item, heap.pos).sprite.drop();
 						}
+						Shopkeeper.repor( heap.pos, item );
 					} else {
 						GameScene.show(new WndOptions(new ItemSprite(ItemSpriteSheet.ARTIFACT_ARMBAND),
 								Messages.titleCase(Messages.get(MasterThievesArmband.class, "name")),
@@ -196,6 +197,7 @@ public class WndTradeItem extends WndInfoItem {
 										if (!item.doPickUp(hero)) {
 											Dungeon.level.drop(item, heap.pos).sprite.drop();
 										}
+										Shopkeeper.repor( heap.pos, item );
 									} else {
 										for (Mob mob : Dungeon.level.mobs) {
 											if (mob instanceof Shopkeeper) {
@@ -306,5 +308,7 @@ public class WndTradeItem extends WndInfoItem {
 		if (!item.doPickUp( Dungeon.hero )) {
 			Dungeon.level.drop( item, heap.pos ).sprite.drop();
 		}
+		//build-32: o mascate poe outra mercadoria no lugar
+		Shopkeeper.repor( heap.pos, item );
 	}
 }

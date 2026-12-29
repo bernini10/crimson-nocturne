@@ -42,7 +42,8 @@ public class GreatCrab extends Crab {
 	{
 		spriteClass = GreatCrabSprite.class;
 
-		HP = HT = 25;
+		//build-32: nos modos faceis tem menos vida (20 em vez de 25)
+		HP = HT = Dungeon.modoFacil() ? 20 : 25;
 		defenseSkill = 0; //see damage()
 		baseSpeed = 1f;
 
@@ -72,6 +73,31 @@ public class GreatCrab extends Crab {
 
 	}
 
+	//build-32: antes a garra aparava TODO golpe e toda varinha do heroi enquanto o via, e quem nao
+	// conhecia o truque (atacar sem ser visto) nao conseguia vence-lo. Agora apara metade dos golpes
+	// na Cacada Mortal e um em cada quatro nos modos faceis (Luz de Velas e Breve).
+	public static final float APARA_MORTAL = 0.5f;
+	public static final float APARA_FACIL = 0.25f;
+
+	private boolean podeAparar( Char atacante ){
+		return enemySeen
+				&& state != SLEEPING
+				&& paralysed == 0
+				&& atacante == this.enemy
+				&& atacante != null
+				&& atacante.invisible == 0;
+	}
+
+	@Override
+	public float chanceDeBloqueio( Char atacante ){
+		return podeAparar( atacante ) ? (Dungeon.modoFacil() ? APARA_FACIL : APARA_MORTAL) : 0f;
+	}
+
+	@Override
+	public int defenseSkillSemSorteio( Char enemy ){
+		return super.defenseSkill( enemy );
+	}
+
 	@Override
 	public void damage( int dmg, Object src ){
 		//crab blocks all wand damage from the hero if it sees them.
@@ -81,7 +107,8 @@ public class GreatCrab extends Crab {
 				&& paralysed == 0
 				&& (src instanceof Wand || src instanceof ClericSpell)
 				&& enemy == Dungeon.hero
-				&& enemy.invisible == 0){
+				&& enemy.invisible == 0
+				&& Random.Float() < chanceDeBloqueio( enemy )){
 			GLog.n( Messages.get(this, "noticed") );
 			sprite.showStatus( CharSprite.NEUTRAL, Messages.get(this, "def_verb") );
 			Sample.INSTANCE.play( Assets.Sounds.HIT_PARRY, 1, Random.Float(0.96f, 1.05f));
@@ -94,11 +121,7 @@ public class GreatCrab extends Crab {
 	@Override
 	public int defenseSkill( Char enemy ) {
 		//crab blocks all melee attacks from its current target
-		if (enemySeen
-				&& state != SLEEPING
-				&& paralysed == 0
-				&& enemy == this.enemy
-				&& enemy.invisible == 0){
+		if (podeAparar( enemy ) && Random.Float() < chanceDeBloqueio( enemy )){
 			if (sprite != null && sprite.visible) {
 				Sample.INSTANCE.play(Assets.Sounds.HIT_PARRY, 1, Random.Float(0.96f, 1.05f));
 				GLog.n( Messages.get(this, "noticed") );

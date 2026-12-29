@@ -202,11 +202,57 @@ public class Shopkeeper extends NPC {
 	public static int sellPrice(Item item){
 		//build-29: o mascate do andar 3 cobra 3x o valor (os outros cobram 10x, 15x, 20x),
 		// para caber nos ducados achados nos andares 1 a 3
-		if (Dungeon.depth == ShopRoom.ANDAR_INICIO) return item.value() * PRECO_INICIO;
+		//build-32: nos modos faceis, as armas do mascate do andar 3 custam 2x o valor, para que a lamina
+		// mais forte (cutelo +2, 240) caiba no ouro dos andares 1 e 2 (cerca de 300 em media)
+		if (Dungeon.depth == ShopRoom.ANDAR_INICIO){
+			if (Dungeon.modoFacil() && item instanceof com.crimsonnocturne.game.items.weapon.melee.MeleeWeapon) return item.value() * PRECO_ARMA_FACIL;
+			return item.value() * PRECO_INICIO;
+		}
 		return item.value() * 5 * (Dungeon.depth / 5 + 1);
 	}
 
 	public static final int PRECO_INICIO = 3;
+	public static final int PRECO_ARMA_FACIL = 2;
+
+	/** build-32: depois de uma compra, o mascate poe outra mercadoria (sorteada em ShopRoom.reposicao,
+	 *  de outro tipo e outro valor) no lugar do item vendido. Se o lugar ficou ocupado (por exemplo o
+	 *  item comprado caiu no chao com o alforje cheio), usa uma casa vizinha livre da loja.
+	 *  Nada acontece se o mascate nao esta no andar (fugiu). Chamar na thread de desenho. */
+	public static void repor( int cell, Item comprado ){
+		if (Dungeon.level == null) return;
+		boolean temMascate = false;
+		for (com.crimsonnocturne.game.actors.mobs.Mob m : Dungeon.level.mobs){
+			if (m instanceof Shopkeeper && m.isAlive()){ temMascate = true; break; }
+		}
+		if (!temMascate) return;
+
+		int lugar = -1;
+		if (Dungeon.level.heaps.get(cell) == null){
+			lugar = cell;
+		} else {
+			for (int n : PathFinder.NEIGHBOURS8){
+				int c = cell + n;
+				if (c < 0 || c >= Dungeon.level.length()) continue;
+				if (Dungeon.level.map[c] == com.crimsonnocturne.game.levels.Terrain.EMPTY_SP
+						&& Dungeon.level.heaps.get(c) == null
+						&& Actor.findChar(c) == null){
+					lugar = c;
+					break;
+				}
+			}
+		}
+		if (lugar == -1) return;
+
+		Item novo = ShopRoom.reposicao( comprado );
+		if (novo == null) return;
+		Heap h = Dungeon.level.drop( novo, lugar );
+		h.type = Heap.Type.FOR_SALE;
+		if (h.sprite != null) h.sprite.view( h );
+		if (CrimsonNocturne.scene() instanceof GameScene){
+			CellEmitter.get( lugar ).burst( ElmoParticle.FACTORY, 4 );
+		}
+		GLog.i( Messages.get(Shopkeeper.class, "repoe") );
+	}
 	
 	public static WndBag sell() {
 		return GameScene.selectItem( itemSelector );

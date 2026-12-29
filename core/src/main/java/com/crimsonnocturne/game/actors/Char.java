@@ -627,7 +627,8 @@ public abstract class Char extends Actor {
 			return 0f;
 		}
 		float acuStat = attacker.attackSkill( defender );
-		float defStat = defender.defenseSkill( attacker );
+		//build-32: sem sorteio (o rastejador anciao sorteia a aparada em defenseSkill)
+		float defStat = defender.defenseSkillSemSorteio( attacker );
 		if (attacker.invisible > 0 && attacker.canSurpriseAttack()) acuStat = INFINITE_ACCURACY;
 		if (defender.buff(MonkEnergy.MonkAbility.Focus.FocusBuff.class) != null) defStat = INFINITE_EVASION;
 		if (defStat >= INFINITE_EVASION) return 0f;
@@ -656,10 +657,22 @@ public abstract class Char extends Actor {
 		}
 		d *= FerretTuft.evasionMultiplier();
 
-		if (d <= 0) return 1f;
+		//build-32: chance de a defesa aparar o golpe de vez (rastejador anciao)
+		float semBloqueio = acuStat >= INFINITE_ACCURACY ? 1f : 1f - defender.chanceDeBloqueio( attacker );
+		if (d <= 0) return semBloqueio;
 		if (a <= 0) return 0f;
-		if (a >= d) return 1f - d / (2f * a);
-		return a / (2f * d);
+		if (a >= d) return (1f - d / (2f * a)) * semBloqueio;
+		return a / (2f * d) * semBloqueio;
+	}
+
+	/** build-32: chance (0 a 1) de este personagem aparar por inteiro um golpe do atacante. Padrao: 0. */
+	public float chanceDeBloqueio( Char atacante ){
+		return 0f;
+	}
+
+	/** build-32: a defesa usada so para mostrar chances, sem sortear nem tocar som. Padrao: defenseSkill. */
+	public int defenseSkillSemSorteio( Char enemy ){
+		return defenseSkill( enemy );
 	}
 
 	final public static boolean hit( Char attacker, Char defender, boolean magic ) {
